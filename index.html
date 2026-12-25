@@ -4,125 +4,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#18243a">
-<title>Laboratorio musicale – Lettura delle note</title>
+<meta name="theme-color" content="#7254d8">
+<title>Laboratorio musicale – Quiz note</title>
+
 <style>
-:root{--ink:#18243a;--muted:#667085;--paper:#f5f7fb;--card:#fff;--line:#dce2ec;--accent:#3157a4;--good:#16794b;--bad:#b42318}
+:root{
+  --purple:#7254d8;
+  --purple-dark:#5236b5;
+  --pink:#ff78a9;
+  --yellow:#ffd66b;
+  --blue:#65c9e8;
+  --green:#40c99a;
+  --ink:#292443;
+  --muted:#77738d;
+  --bg:#f4f1ff;
+  --white:#fff;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
-header{margin-bottom:20px}
-h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px}
-h2{font-size:19px;margin:0 0 12px}
-.sub{color:var(--muted);margin:0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #18243a0a}
-.note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}
-.note-check{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;cursor:pointer;background:#fff}
-.note-check input{width:18px;height:18px;accent-color:var(--accent)}
-.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.field{display:flex;flex-direction:column;gap:5px;font-weight:600}
-.field select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
-.mode{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
-.mode label{display:flex;gap:7px;align-items:center}
-.btn{border:0;border-radius:10px;padding:12px 19px;font:700 16px system-ui;cursor:pointer;background:var(--accent);color:white}
-.btn.secondary{background:#e9edf5;color:var(--ink)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.start-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
-.hint{color:var(--muted);font-size:14px}
-.status{color:var(--bad);font-weight:600;min-height:24px;margin-top:8px}
-.quiz{display:none}
-.quiz.active{display:block}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.stat{background:#f0f3f9;border-radius:10px;padding:8px 13px;font-weight:650}
-.staff-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;justify-content:center;overflow:hidden}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;
+}
+button,select{font:inherit}
+.app{max-width:950px;margin:auto;padding:20px 16px 45px}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:22px;
+}
+.brand-icon{
+  width:48px;height:48px;border-radius:16px;
+  display:grid;place-items:center;
+  background:var(--purple);color:white;
+  font-size:27px;box-shadow:0 5px 0 var(--purple-dark);
+}
+.brand h1{font-size:21px;margin:0}
+.brand p{font-size:13px;color:var(--muted);margin:0}
+.screen{display:none}
+.screen.active{display:block}
+.hero{
+  background:linear-gradient(135deg,#8066e9,#6044c6);
+  color:white;border-radius:27px;padding:27px;
+  box-shadow:0 8px 0 #4935a0;
+  margin-bottom:20px;
+}
+.hero .tag{
+  display:inline-block;background:#ffffff30;
+  border-radius:30px;padding:5px 12px;
+  font-size:12px;font-weight:800;letter-spacing:.5px;
+}
+.hero h2{font-size:clamp(27px,5vw,39px);line-height:1.12;margin:14px 0 8px}
+.hero p{margin:0;color:#eee9ff}
+.card{
+  background:white;border-radius:23px;padding:21px;
+  margin:16px 0;box-shadow:0 5px 0 #e3def3;
+}
+.card h3{margin:0 0 7px;font-size:19px}
+.description{color:var(--muted);font-size:14px;margin:0 0 15px}
+.note-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:9px
+}
+.note-check{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 6px;border:2px solid #e8e4f2;
+  border-radius:14px;background:#faf9ff;
+  font-weight:750;cursor:pointer;min-height:45px;
+}
+.note-check:has(input:checked){
+  background:#eee9ff;border-color:var(--purple);color:var(--purple-dark)
+}
+.note-check input{width:17px;height:17px;accent-color:var(--purple)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill-btn,.main-btn,.answer,.small-btn{
+  border:0;cursor:pointer;font-weight:800;
+  transition:transform .12s,filter .12s;
+}
+.pill-btn:active,.main-btn:active,.answer:active,.small-btn:active{
+  transform:translateY(3px)
+}
+.pill-btn{
+  background:#eeeaff;color:var(--purple-dark);
+  padding:9px 15px;border-radius:30px;
+  box-shadow:0 3px 0 #d6cdf8;font-size:13px
+}
+.counter{font-size:13px;color:var(--muted);font-weight:700}
+.mode-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0
+}
+.mode-option{
+  border:2px solid #e8e4f2;border-radius:17px;
+  padding:14px;background:#faf9ff;cursor:pointer;
+  font-weight:750;display:flex;gap:9px;align-items:center
+}
+.mode-option:has(input:checked){
+  border-color:var(--purple);background:#eeeaff;color:var(--purple-dark)
+}
+.mode-option input{accent-color:var(--purple);width:18px;height:18px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.field select{
+  border:2px solid #e8e4f2;border-radius:13px;
+  background:#faf9ff;padding:11px 14px;color:var(--ink);
+  font-weight:700;min-width:145px
+}
+#countOptions,#timeOptions{margin-top:12px}
+.main-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--yellow);color:#59451a;
+  padding:16px 25px;border-radius:17px;
+  box-shadow:0 6px 0 #e6b849;font-size:17px;
+}
+.main-btn.purple{background:var(--purple);color:white;box-shadow:0 6px 0 var(--purple-dark)}
+.main-btn.green{background:var(--green);color:#174c3c;box-shadow:0 6px 0 #269d75}
+.small-btn{
+  background:#eeeaff;color:var(--purple-dark);
+  padding:12px 17px;border-radius:14px;
+  box-shadow:0 4px 0 #d6cdf8
+}
+.start-area{text-align:center;margin:22px 0 10px}
+.status{color:#c04465;font-size:14px;font-weight:700;min-height:22px;text-align:center}
+
+/* SCHERMATA DI GIOCO */
+.game-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:14px
+}
+.game-title{font-size:22px;font-weight:850}
+.exit-btn{
+  border:0;background:#ffe5ee;color:#a83c62;
+  padding:10px 15px;border-radius:14px;font-weight:800;cursor:pointer
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{
+  text-align:center;background:white;border-radius:16px;
+  padding:11px 6px;box-shadow:0 4px 0 #e3def3;
+  font-size:14px;font-weight:800
+}
+.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.staff-card{
+  background:white;border-radius:24px;padding:15px;
+  box-shadow:0 5px 0 #e3def3;
+}
+.staff-wrap{display:flex;justify-content:center;overflow:hidden}
 .staff{width:min(100%,560px);height:auto;display:block}
-.prompt{text-align:center;font-size:19px;font-weight:700;margin:14px 0 8px}
-.answers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto}
-.answer{border:1px solid #bdc8da;background:white;border-radius:11px;padding:15px 5px;font-size:clamp(16px,2.4vw,20px);font-weight:750;color:var(--ink);cursor:pointer}
-.answer:hover{border-color:var(--accent);background:#f2f5fc}
-.answer:disabled{cursor:default;opacity:.8}
-.feedback{text-align:center;min-height:30px;font-weight:700;margin:10px 0}
-.feedback.good{color:var(--good)}
-.feedback.bad{color:var(--bad)}
-.end{text-align:center;padding:20px 10px}
-.end strong{font-size:24px}
-.small{font-size:13px;color:var(--muted)}
+.prompt{text-align:center;font-size:20px;font-weight:850;margin:19px 0 13px}
+.answers{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:10px;max-width:720px;margin:0 auto
+}
+.answer{
+  min-width:0;background:white;color:var(--purple-dark);
+  border:2px solid #e8e4f2;border-radius:16px;
+  padding:16px 3px;font-size:clamp(14px,2.5vw,20px);
+  box-shadow:0 5px 0 #ded8ee
+}
+.answer:nth-child(3n+1){background:#eeeaff}
+.answer:nth-child(3n+2){background:#e5f7fc}
+.answer:nth-child(3n){background:#fff1d2}
+.answer:disabled{opacity:.7;cursor:default}
+.feedback{
+  text-align:center;min-height:32px;margin:15px 0 5px;
+  font-size:18px;font-weight:850
+}
+.feedback.good{color:#16966b}
+.feedback.bad{color:#c04465}
+.game-bottom{text-align:center;margin-top:18px}
+
+/* RISULTATI */
+.result-card{
+  background:white;border-radius:27px;padding:28px 20px;
+  text-align:center;box-shadow:0 6px 0 #e3def3
+}
+.trophy{font-size:62px;margin:3px}
+.result-card h2{font-size:29px;margin:4px 0}
+.result-card>p{color:var(--muted);margin:5px 0 20px}
+.result-number{
+  font-size:53px;font-weight:900;color:var(--purple);
+  line-height:1.2;margin:15px 0
+}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.result-stat{background:#f4f1ff;border-radius:17px;padding:15px;font-weight:800}
+.result-stat strong{display:block;font-size:25px}
+.result-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.footer{text-align:center;color:#9993ac;font-size:12px;margin-top:25px}
+
 @media(max-width:600px){
-main{padding:16px 10px 32px}
-.panel{padding:14px}
-.answers{grid-template-columns:repeat(auto-fit,minmax(66px,1fr))}
-.answer{padding:13px 4px}
+  .app{padding:13px 10px 30px}
+  .hero{padding:22px;border-radius:22px}
+  .card{padding:16px;border-radius:20px}
+  .answers{grid-template-columns:repeat(4,1fr);gap:9px}
+  .answer{padding:14px 3px}
+  .stats{gap:7px}
+  .stat{font-size:12px;padding:10px 3px}
+  .mode-grid{gap:8px}
+  .mode-option{padding:11px 8px;font-size:13px}
+  .result-actions>*{width:100%}
 }
 </style>
 </head>
+
 <body>
-<main>
-<header>
-<h1>Laboratorio musicale</h1>
-<p class="sub">Lettura delle note · chiave di violino</p>
+<main class="app">
+
+<header class="brand">
+  <div class="brand-icon">♫</div>
+  <div>
+    <h1>Laboratorio musicale</h1>
+    <p>Impara, esercitati, migliora!</p>
+  </div>
 </header>
 
-<section class="panel" id="setup">
-<h2>1. Scegli le note da esercitare</h2>
-<p class="hint">Seleziona le note precise sul pentagramma, da SOL3 a RE6. Durante l'esercizio l'alunno vedrà soltanto il nome della nota, senza l'ottava.</p>
-<div class="tools" style="margin:12px 0">
-<button class="btn secondary" id="allBtn" type="button">Seleziona tutte</button>
-<button class="btn secondary" id="noneBtn" type="button">Deseleziona tutte</button>
-<span class="hint" id="selectedCount">19 note selezionate</span>
-</div>
-<div class="note-grid" id="noteGrid"></div>
+<!-- HOME -->
+<section class="screen active" id="homeScreen">
+
+  <div class="hero">
+    <span class="tag">QUIZ MUSICALE</span>
+    <h2>Allena la lettura delle note!</h2>
+    <p>Osserva il pentagramma, riconosci la nota e scegli la risposta giusta.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎼 Scegli le note</h3>
+    <p class="description">
+      Seleziona le posizioni sul pentagramma da esercitare.
+      Le risposte mostreranno soltanto il nome della nota.
+    </p>
+    <div class="tools" style="margin-bottom:13px">
+      <button class="pill-btn" id="allBtn" type="button">Seleziona tutte</button>
+      <button class="pill-btn" id="noneBtn" type="button">Deseleziona tutte</button>
+      <span class="counter" id="selectedCount">19 note selezionate</span>
+    </div>
+    <div class="note-grid" id="noteGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>⚡ Scegli la modalità</h3>
+    <div class="mode-grid">
+      <label class="mode-option">
+        <input type="radio" name="mode" value="count" checked>
+        <span>🔢 Numero di note</span>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="mode" value="time">
+        <span>⏱️ A tempo</span>
+      </label>
+    </div>
+
+    <div id="countOptions">
+      <label class="field">Quante note vuoi riconoscere?
+        <select id="questionCount">
+          <option>10</option>
+          <option>20</option>
+          <option>30</option>
+          <option>50</option>
+          <option>100</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="timeOptions" hidden>
+      <label class="field">Quanto deve durare il quiz?
+        <select id="duration">
+          <option value="30">30 secondi</option>
+          <option value="60" selected>60 secondi</option>
+          <option value="90">90 secondi</option>
+          <option value="120">2 minuti</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="status" id="setupMessage" role="alert"></div>
+    <div class="start-area">
+      <button class="main-btn purple" id="startBtn" type="button">
+        INIZIA IL QUIZ ▶
+      </button>
+    </div>
+  </div>
 </section>
 
-<section class="panel">
-<h2>2. Scegli il tipo di esercizio</h2>
-<div class="mode">
-<label><input type="radio" name="mode" value="count" checked> Numero di note</label>
-<label><input type="radio" name="mode" value="time"> A tempo</label>
-</div>
-<div class="tools" id="countOptions">
-<label class="field">Quante note?
-<select id="questionCount">
-<option>10</option><option>20</option><option>30</option><option>50</option><option>100</option>
-</select>
-</label>
-</div>
-<div class="tools" id="timeOptions" hidden>
-<label class="field">Durata
-<select id="duration">
-<option value="30">30 secondi</option>
-<option value="60" selected>60 secondi</option>
-<option value="90">90 secondi</option>
-<option value="120">2 minuti</option>
-</select>
-</label>
-</div>
-<div class="start-row">
-<button class="btn" id="startBtn" type="button">Inizia esercizio</button>
-<span class="hint">Riconosci la posizione sul pentagramma e scegli il nome della nota.</span>
-</div>
-<div class="status" id="setupMessage" role="alert"></div>
+<!-- GIOCO -->
+<section class="screen" id="gameScreen">
+  <div class="game-top">
+    <div class="game-title">🎵 Riconosci la nota!</div>
+    <button class="exit-btn" id="homeDuringGame" type="button">⌂ Esci</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>AVANZAMENTO</span><div id="progress">Nota 1 / 10</div></div>
+    <div class="stat"><span>TEMPO</span><div id="timer">—</div></div>
+    <div class="stat"><span>PUNTEGGIO</span><div id="score">0 ✓ · 0 ✗</div></div>
+  </div>
+
+  <div class="staff-card">
+    <div class="staff-wrap">
+      <svg class="staff" id="staff" viewBox="0 0 560 370"
+        role="img" aria-label="Pentagramma con una nota da riconoscere"></svg>
+    </div>
+  </div>
+
+  <div class="prompt">Qual è il nome di questa nota?</div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+
+  <div class="game-bottom">
+    <button class="small-btn" id="stopBtn" type="button">
+      Termina e vedi il risultato
+    </button>
+  </div>
 </section>
 
-<section class="panel quiz" id="quiz" aria-live="polite">
-<div class="stats">
-<span class="stat" id="progress">Nota 1</span>
-<span class="stat" id="timer">Tempo: —</span>
-<span class="stat" id="score">Corrette: 0 · Errori: 0</span>
-</div>
-<div class="staff-wrap">
-<svg class="staff" id="staff" viewBox="0 0 560 370" role="img" aria-label="Pentagramma in chiave di violino con una nota da riconoscere"></svg>
-</div>
-<div class="prompt">Qual è il nome della nota?</div>
-<div class="answers" id="answers"></div>
-<div class="feedback" id="feedback"></div>
-<div class="end" id="endScreen" hidden></div>
-<div class="start-row" style="justify-content:center">
-<button class="btn secondary" id="stopBtn" type="button">Termina esercizio</button>
-<button class="btn" id="againBtn" type="button" hidden>Nuovo esercizio</button>
-</div>
+<!-- RISULTATO -->
+<section class="screen" id="resultScreen">
+  <div class="result-card">
+    <div class="trophy" id="trophy">🏆</div>
+    <h2>Quiz completato!</h2>
+    <p>Questo è il tuo risultato.</p>
+    <div class="result-number" id="percentage">100%</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <strong id="correctResult">0</strong>
+        Risposte corrette
+      </div>
+      <div class="result-stat">
+        <strong id="wrongResult">0</strong>
+        Errori
+      </div>
+      <div class="result-stat">
+        <strong id="answeredResult">0</strong>
+        Note affrontate
+      </div>
+      <div class="result-stat">
+        <strong id="timeResult">—</strong>
+        Modalità
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="main-btn purple" id="againBtn" type="button">↻ RIPROVA</button>
+      <button class="main-btn green" id="backHomeBtn" type="button">⌂ TORNA ALLA HOME</button>
+    </div>
+  </div>
 </section>
 
-<p class="small">Esercizio sulle note naturali: non vengono proposti diesis o bemolli. Le ottave servono soltanto a scegliere le posizioni sul pentagramma; nelle risposte compare esclusivamente il nome della nota. I risultati non vengono inviati o salvati online.</p>
+<footer class="footer">
+  Laboratorio musicale · Lettura delle note in chiave di violino
+</footer>
+
 </main>
 
 <script>
@@ -130,237 +356,266 @@ main{padding:16px 10px 32px}
 
 // 19 note naturali: da SOL3 a RE6.
 const NOTES = [
-['SOL',3],['LA',3],['SI',3],
-['DO',4],['RE',4],['MI',4],['FA',4],['SOL',4],['LA',4],['SI',4],
-['DO',5],['RE',5],['MI',5],['FA',5],['SOL',5],['LA',5],['SI',5],
-['DO',6],['RE',6]
-].map(([name,octave])=>({name,octave,id:name+octave,label:name+octave}));
+  ['SOL',3],['LA',3],['SI',3],
+  ['DO',4],['RE',4],['MI',4],['FA',4],
+  ['SOL',4],['LA',4],['SI',4],
+  ['DO',5],['RE',5],['MI',5],['FA',5],
+  ['SOL',5],['LA',5],['SI',5],
+  ['DO',6],['RE',6]
+].map(([name,octave])=>({
+  name,octave,id:name+octave,label:name+octave
+}));
 
 const NOTE_NAMES=['DO','RE','MI','FA','SOL','LA','SI'];
 const $=id=>document.getElementById(id);
+
 let selected=new Set(NOTES.map(n=>n.id));
 let pool=[],answerNames=[],current=null;
 let correct=0,wrong=0,answered=0,target=10,remaining=60;
 let interval=null,active=false,mode='count',advanceTimeout=null;
 
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Crea le caselle di selezione delle note.
 const noteGrid=$('noteGrid');
 
 NOTES.forEach(n=>{
-const label=document.createElement('label');
-label.className='note-check';
-const cb=document.createElement('input');
-cb.type='checkbox';
-cb.checked=true;
-cb.value=n.id;
-cb.addEventListener('change',()=>{
-cb.checked?selected.add(n.id):selected.delete(n.id);
-updateSelected();
-});
-const span=document.createElement('span');
-span.textContent=n.label;
-label.append(cb,span);
-noteGrid.append(label);
+  const label=document.createElement('label');
+  label.className='note-check';
+
+  const cb=document.createElement('input');
+  cb.type='checkbox';
+  cb.checked=true;
+  cb.value=n.id;
+
+  cb.addEventListener('change',()=>{
+    cb.checked?selected.add(n.id):selected.delete(n.id);
+    updateSelected();
+  });
+
+  const span=document.createElement('span');
+  span.textContent=n.label;
+  label.append(cb,span);
+  noteGrid.append(label);
 });
 
 function updateSelected(){
-$('selectedCount').textContent=selected.size+' note selezionate';
+  $('selectedCount').textContent=selected.size+' note selezionate';
 }
 
 $('allBtn').addEventListener('click',()=>{
-selected=new Set(NOTES.map(n=>n.id));
-noteGrid.querySelectorAll('input').forEach(x=>x.checked=true);
-updateSelected();
+  selected=new Set(NOTES.map(n=>n.id));
+  noteGrid.querySelectorAll('input').forEach(x=>x.checked=true);
+  updateSelected();
 });
 
 $('noneBtn').addEventListener('click',()=>{
-selected.clear();
-noteGrid.querySelectorAll('input').forEach(x=>x.checked=false);
-updateSelected();
+  selected.clear();
+  noteGrid.querySelectorAll('input').forEach(x=>x.checked=false);
+  updateSelected();
 });
 
 document.querySelectorAll('input[name="mode"]').forEach(r=>{
-r.addEventListener('change',()=>{
-mode=document.querySelector('input[name="mode"]:checked').value;
-$('countOptions').hidden=mode!=='count';
-$('timeOptions').hidden=mode!=='time';
-});
+  r.addEventListener('change',()=>{
+    const modeSelected=document.querySelector('input[name="mode"]:checked').value;
+    $('countOptions').hidden=modeSelected!=='count';
+    $('timeOptions').hidden=modeSelected!=='time';
+  });
 });
 
 function shuffle(a){
-const b=[...a];
-for(let i=b.length-1;i>0;i--){
-const j=Math.floor(Math.random()*(i+1));
-[b[i],b[j]]=[b[j],b[i]];
-}
-return b;
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [b[i],b[j]]=[b[j],b[i]];
+  }
+  return b;
 }
 
 // MI4 è la linea inferiore del pentagramma.
 function staffY(n){
-const degree={DO:0,RE:1,MI:2,FA:3,SOL:4,LA:5,SI:6};
-const absolute=n.octave*7+degree[n.name];
-const e4=4*7+degree.MI;
-return 228-(absolute-e4)*8;
+  const degree={DO:0,RE:1,MI:2,FA:3,SOL:4,LA:5,SI:6};
+  const absolute=n.octave*7+degree[n.name];
+  const e4=4*7+degree.MI;
+  return 228-(absolute-e4)*8;
 }
 
 function renderStaff(n){
-const svg=$('staff');
-const y=staffY(n);
-let s='';
+  const svg=$('staff');
+  const y=staffY(n);
+  let s='';
 
-[164,180,196,212,228].forEach(v=>{
-s+=`<line x1="72" y1="${v}" x2="510" y2="${v}" stroke="#263449" stroke-width="1.7"/>`;
-});
+  [164,180,196,212,228].forEach(v=>{
+    s+=`<line x1="72" y1="${v}" x2="510" y2="${v}" stroke="#292443" stroke-width="1.7"/>`;
+  });
 
-s+='<text x="20" y="222" font-size="83" fill="#18243a" font-family="serif">𝄞</text>';
+  s+='<text x="20" y="222" font-size="83" fill="#292443" font-family="serif">𝄞</text>';
 
-if(y>228){
-for(let ly=244;ly<=y;ly+=16){
-s+=`<line x1="286" y1="${ly}" x2="342" y2="${ly}" stroke="#263449" stroke-width="1.5"/>`;
-}
-}
-if(y<164){
-for(let ly=148;ly>=y;ly-=16){
-s+=`<line x1="286" y1="${ly}" x2="342" y2="${ly}" stroke="#263449" stroke-width="1.5"/>`;
-}
-}
+  if(y>228){
+    for(let ly=244;ly<=y;ly+=16){
+      s+=`<line x1="286" y1="${ly}" x2="342" y2="${ly}" stroke="#292443" stroke-width="1.5"/>`;
+    }
+  }
 
-s+=`<ellipse cx="314" cy="${y}" rx="10" ry="7" transform="rotate(-18 314 ${y})" fill="#18243a"/>`;
+  if(y<164){
+    for(let ly=148;ly>=y;ly-=16){
+      s+=`<line x1="286" y1="${ly}" x2="342" y2="${ly}" stroke="#292443" stroke-width="1.5"/>`;
+    }
+  }
 
-if(y>=196){
-s+=`<line x1="323" y1="${y-1}" x2="323" y2="${y-58}" stroke="#18243a" stroke-width="2.2"/>`;
-}else{
-s+=`<line x1="305" y1="${y+1}" x2="305" y2="${y+58}" stroke="#18243a" stroke-width="2.2"/>`;
-}
+  s+=`<ellipse cx="314" cy="${y}" rx="10" ry="7" transform="rotate(-18 314 ${y})" fill="#292443"/>`;
 
-svg.innerHTML=s;
+  if(y>=196){
+    s+=`<line x1="323" y1="${y-1}" x2="323" y2="${y-58}" stroke="#292443" stroke-width="2.2"/>`;
+  }else{
+    s+=`<line x1="305" y1="${y+1}" x2="305" y2="${y+58}" stroke="#292443" stroke-width="2.2"/>`;
+  }
+
+  svg.innerHTML=s;
 }
 
 function nextQuestion(){
-if(!active)return;
-if(mode==='count'&&answered>=target){finish();return}
-if(mode==='time'&&remaining<=0){finish();return}
+  if(!active)return;
+  if(mode==='count'&&answered>=target){finish();return}
+  if(mode==='time'&&remaining<=0){finish();return}
 
-current=pool[Math.floor(Math.random()*pool.length)];
-renderStaff(current);
+  current=pool[Math.floor(Math.random()*pool.length)];
+  renderStaff(current);
 
-$('progress').textContent=mode==='count'?`Nota ${answered+1} / ${target}`:`Risposte: ${answered}`;
+  $('progress').textContent=mode==='count'
+    ?`Nota ${answered+1} / ${target}`
+    :`Risposte: ${answered}`;
 
-$('score').textContent=`Corrette: ${correct} · Errori: ${wrong}`;
-$('feedback').textContent='';
-$('feedback').className='feedback';
+  $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
+  $('feedback').textContent='';
+  $('feedback').className='feedback';
 
-const box=$('answers');
-box.innerHTML='';
+  const box=$('answers');
+  box.innerHTML='';
 
-answerNames.forEach(name=>{
-const b=document.createElement('button');
-b.type='button';
-b.className='answer';
-b.textContent=name;
-b.addEventListener('click',()=>answer(name));
-box.append(b);
-});
+  answerNames.forEach(name=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='answer';
+    b.textContent=name;
+    b.addEventListener('click',()=>answer(name));
+    box.append(b);
+  });
 }
 
 function answer(choiceName){
-if(!active)return;
+  if(!active)return;
 
-const buttons=[...$('answers').querySelectorAll('button')];
-buttons.forEach(b=>b.disabled=true);
+  const buttons=[...$('answers').querySelectorAll('button')];
+  buttons.forEach(b=>b.disabled=true);
 
-answered++;
-const ok=choiceName===current.name;
+  answered++;
+  const ok=choiceName===current.name;
 
-if(ok){
-correct++;
-$('feedback').textContent='Esatto!';
-$('feedback').className='feedback good';
-}else{
-wrong++;
-$('feedback').textContent=`Non proprio: era ${current.name}.`;
-$('feedback').className='feedback bad';
-}
+  if(ok){
+    correct++;
+    $('feedback').textContent='✨ Esatto!';
+    $('feedback').className='feedback good';
+  }else{
+    wrong++;
+    $('feedback').textContent=`Non proprio: era ${current.name}.`;
+    $('feedback').className='feedback bad';
+  }
 
-$('score').textContent=`Corrette: ${correct} · Errori: ${wrong}`;
-$('progress').textContent=mode==='count'?`Nota ${Math.min(answered,target)} / ${target}`:`Risposte: ${answered}`;
+  $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
+  $('progress').textContent=mode==='count'
+    ?`Nota ${Math.min(answered,target)} / ${target}`
+    :`Risposte: ${answered}`;
 
-clearTimeout(advanceTimeout);
-advanceTimeout=setTimeout(()=>{
-if(active)nextQuestion();
-},650);
+  clearTimeout(advanceTimeout);
+  advanceTimeout=setTimeout(()=>{
+    if(active)nextQuestion();
+  },650);
 }
 
 function startTimer(){
-clearInterval(interval);
-interval=setInterval(()=>{
-if(!active)return;
-remaining--;
-$('timer').textContent=`Tempo: ${remaining}s`;
-if(remaining<=0)finish();
-},1000);
+  clearInterval(interval);
+  interval=setInterval(()=>{
+    if(!active)return;
+    remaining--;
+    $('timer').textContent=remaining+'s';
+    if(remaining<=0)finish();
+  },1000);
 }
 
 function start(){
-if(selected.size===0){
-$('setupMessage').textContent='Seleziona almeno una nota.';
-return;
-}
+  if(selected.size===0){
+    $('setupMessage').textContent='Seleziona almeno una nota prima di iniziare.';
+    return;
+  }
 
-$('setupMessage').textContent='';
-pool=NOTES.filter(n=>selected.has(n.id));
+  $('setupMessage').textContent='';
+  pool=NOTES.filter(n=>selected.has(n.id));
 
-// Le risposte sono i nomi distinti delle note selezionate.
-// Se ci sono più SOL in ottave diverse, compare un solo SOL.
-answerNames=NOTE_NAMES.filter(name=>pool.some(n=>n.name===name));
+  // Un solo pulsante per ogni nome di nota selezionato.
+  answerNames=NOTE_NAMES.filter(name=>pool.some(n=>n.name===name));
 
-mode=document.querySelector('input[name="mode"]:checked').value;
-target=Number($('questionCount').value);
-remaining=Number($('duration').value);
-correct=wrong=answered=0;
-active=true;
+  mode=document.querySelector('input[name="mode"]:checked').value;
+  target=Number($('questionCount').value);
+  remaining=Number($('duration').value);
 
-clearTimeout(advanceTimeout);
-$('quiz').classList.add('active');
-$('endScreen').hidden=true;
-$('againBtn').hidden=true;
-$('stopBtn').hidden=false;
-$('timer').textContent=mode==='time'?`Tempo: ${remaining}s`:'Tempo: —';
+  correct=wrong=answered=0;
+  active=true;
 
-nextQuestion();
+  clearTimeout(advanceTimeout);
+  clearInterval(interval);
 
-if(mode==='time')startTimer();
-else clearInterval(interval);
+  $('timer').textContent=mode==='time'?remaining+'s':'—';
+  showScreen('gameScreen');
 
-$('quiz').scrollIntoView({behavior:'smooth',block:'start'});
+  nextQuestion();
+
+  if(mode==='time')startTimer();
 }
 
 function finish(){
-if(!active)return;
-active=false;
-clearInterval(interval);
-clearTimeout(advanceTimeout);
+  if(!active)return;
 
-$('answers').innerHTML='';
-$('feedback').textContent='';
-$('endScreen').hidden=false;
+  active=false;
+  clearInterval(interval);
+  clearTimeout(advanceTimeout);
 
-$('endScreen').innerHTML=`
-<strong>Esercizio terminato</strong>
-<p>Hai risposto a <b>${answered}</b> note.</p>
-<p><b>${correct}</b> corrette · <b>${wrong}</b> errori</p>
-<p>Precisione: <b>${answered?Math.round(correct/answered*100):0}%</b></p>
-`;
+  $('answers').innerHTML='';
+  $('feedback').textContent='';
 
-$('stopBtn').hidden=true;
-$('againBtn').hidden=false;
-$('progress').textContent='Risultato';
-$('timer').textContent=mode==='time'?'Tempo scaduto':'Completato';
+  const percentage=answered?Math.round(correct/answered*100):0;
+
+  $('percentage').textContent=percentage+'%';
+  $('correctResult').textContent=correct;
+  $('wrongResult').textContent=wrong;
+  $('answeredResult').textContent=answered;
+  $('timeResult').textContent=mode==='time'?'A tempo':'A domande';
+
+  $('trophy').textContent=percentage>=80?'🏆':percentage>=50?'🌟':'💪';
+
+  showScreen('resultScreen');
+}
+
+function backHome(){
+  if(active){
+    const confirmExit=confirm('Vuoi uscire dal quiz? La partita in corso verrà interrotta.');
+    if(!confirmExit)return;
+    active=false;
+    clearInterval(interval);
+    clearTimeout(advanceTimeout);
+  }
+  showScreen('homeScreen');
 }
 
 $('startBtn').addEventListener('click',start);
 $('stopBtn').addEventListener('click',finish);
 $('againBtn').addEventListener('click',start);
+$('backHomeBtn').addEventListener('click',backHome);
+$('homeDuringGame').addEventListener('click',backHome);
 
 updateSelected();
 </script>
