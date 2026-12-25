@@ -161,7 +161,37 @@ button,select{font:inherit}
 .answer:nth-child(3n+1){background:#eeeaff}
 .answer:nth-child(3n+2){background:#e5f7fc}
 .answer:nth-child(3n){background:#fff1d2}
-.answer:disabled{opacity:.7;cursor:default}
+.answer:disabled{opacity:1;cursor:default}
+
+/* FEEDBACK MOLTO EVIDENTE */
+.answer.answer-correct{
+  background:#20c878 !important;
+  color:#fff !important;
+  border:3px solid #087c49 !important;
+  box-shadow:0 0 0 4px #20c87855, 0 0 24px 8px #20c878aa, 0 5px 0 #087c49 !important;
+  transform:scale(1.055);
+  animation:answerPulse .35s ease-out;
+}
+.answer.answer-wrong{
+  background:#f04458 !important;
+  color:#fff !important;
+  border:3px solid #a9162b !important;
+  box-shadow:0 0 0 4px #f0445855, 0 0 24px 8px #f04458aa, 0 5px 0 #a9162b !important;
+  transform:scale(1.055);
+  animation:answerPulse .35s ease-out;
+}
+.answer.answer-show-correct{
+  background:#20c878 !important;
+  color:#fff !important;
+  border:3px solid #087c49 !important;
+  box-shadow:0 0 0 3px #20c87844, 0 0 16px 4px #20c87877, 0 5px 0 #087c49 !important;
+}
+@keyframes answerPulse{
+  0%{transform:scale(1)}
+  55%{transform:scale(1.09)}
+  100%{transform:scale(1.055)}
+}
+@media(prefers-reduced-motion:reduce){.answer.answer-correct,.answer.answer-wrong{animation:none}}
 .feedback{
   text-align:center;min-height:32px;margin:15px 0 5px;
   font-size:18px;font-weight:850
@@ -200,6 +230,26 @@ button,select{font:inherit}
   .mode-option{padding:11px 8px;font-size:13px}
   .result-actions>*{width:100%}
 }
+
+/* FINESTRA DI CONFERMA USCITA */
+.exit-modal{
+  position:fixed;inset:0;z-index:1000;display:none;align-items:center;
+  justify-content:center;padding:20px;background:rgba(28,20,55,.62);
+}
+.exit-modal.visible{display:flex}
+.exit-modal-card{
+  width:min(100%,390px);background:#fff;border-radius:25px;padding:27px 22px;
+  text-align:center;box-shadow:0 12px 0 rgba(25,15,55,.18),0 18px 45px #17102b55;
+  animation:modalPop .2s ease-out;
+}
+.exit-modal-card h2{margin:0 0 9px;font-size:24px;color:#33265f}
+.exit-modal-card p{margin:0 0 22px;color:#716b83;line-height:1.45}
+.exit-modal-actions{display:flex;gap:11px;flex-direction:column}
+.exit-modal-actions button{width:100%;border:0;border-radius:15px;padding:15px 12px;
+  font:inherit;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+#confirmExitBtn{background:#20bd79;color:white;box-shadow:0 5px 0 #087c49}
+#cancelExitBtn{background:#eeeaf8;color:#51476b;box-shadow:0 5px 0 #d5cfe5}
+@keyframes modalPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 </style>
 </head>
 
@@ -344,6 +394,18 @@ button,select{font:inherit}
     </div>
   </div>
 </section>
+
+<!-- FINESTRA DI CONFERMA USCITA -->
+<div class="exit-modal" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+  <div class="exit-modal-card">
+    <h2 id="exitModalTitle">Vuoi uscire dal quiz?</h2>
+    <p>La partita in corso verrà interrotta e tornerai alla schermata iniziale.</p>
+    <div class="exit-modal-actions">
+      <button id="confirmExitBtn" type="button">ESCI E TORNA ALLA HOME</button>
+      <button id="cancelExitBtn" type="button">CONTINUA IL QUIZ</button>
+    </div>
+  </div>
+</div>
 
 <footer class="footer">
   Laboratorio musicale · Lettura delle note in chiave di violino
@@ -516,6 +578,16 @@ function answer(choiceName){
   answered++;
   const ok=choiceName===current.name;
 
+  // Evidenzia immediatamente la risposta scelta; se è errata,
+  // mostra anche in verde la casella con il nome corretto.
+  buttons.forEach(b=>{
+    if(b.textContent===choiceName){
+      b.classList.add(ok?'answer-correct':'answer-wrong');
+    }else if(!ok && b.textContent===current.name){
+      b.classList.add('answer-show-correct');
+    }
+  });
+
   if(ok){
     correct++;
     $('feedback').textContent='✨ Esatto!';
@@ -534,7 +606,7 @@ function answer(choiceName){
   clearTimeout(advanceTimeout);
   advanceTimeout=setTimeout(()=>{
     if(active)nextQuestion();
-  },650);
+  },950);
 }
 
 function startTimer(){
@@ -600,13 +672,35 @@ function finish(){
   showScreen('resultScreen');
 }
 
+// Apre la finestra di conferma quando si preme Esci durante il quiz.
+function openExitDialog(){
+  $('exitModal').classList.add('visible');
+  $('confirmExitBtn').focus();
+}
+
+// Chiude la finestra senza interrompere la partita.
+function closeExitDialog(){
+  $('exitModal').classList.remove('visible');
+}
+
+// Interrompe il quiz e torna effettivamente alla Home.
+function confirmExitToHome(){
+  active=false;
+  clearInterval(interval);
+  clearTimeout(advanceTimeout);
+
+  closeExitDialog();
+
+  $('answers').innerHTML='';
+  $('feedback').textContent='';
+
+  showScreen('homeScreen');
+}
+
 function backHome(){
   if(active){
-    const confirmExit=confirm('Vuoi uscire dal quiz? La partita in corso verrà interrotta.');
-    if(!confirmExit)return;
-    active=false;
-    clearInterval(interval);
-    clearTimeout(advanceTimeout);
+    openExitDialog();
+    return;
   }
   showScreen('homeScreen');
 }
@@ -616,6 +710,10 @@ $('stopBtn').addEventListener('click',finish);
 $('againBtn').addEventListener('click',start);
 $('backHomeBtn').addEventListener('click',backHome);
 $('homeDuringGame').addEventListener('click',backHome);
+
+// Pulsanti della finestra di conferma.
+$('confirmExitBtn').addEventListener('click',confirmExitToHome);
+$('cancelExitBtn').addEventListener('click',closeExitDialog);
 
 updateSelected();
 </script>
