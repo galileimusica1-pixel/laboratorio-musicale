@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="it">
 <head>
@@ -163,41 +162,26 @@ button,select{font:inherit}
 .answer:nth-child(3n){background:#fff1d2}
 .answer:disabled{opacity:1;cursor:default}
 
-/* FEEDBACK MOLTO EVIDENTE */
-.answer.answer-correct{
-  background:#20c878 !important;
-  color:#fff !important;
-  border:3px solid #087c49 !important;
-  box-shadow:0 0 0 4px #20c87855, 0 0 24px 8px #20c878aa, 0 5px 0 #087c49 !important;
-  transform:scale(1.055);
-  animation:answerPulse .35s ease-out;
+/* Feedback immediato, senza animazioni o spostamenti. */
+.answer{transition:none;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.answer:active{transform:none}
+.answer.answer-correct,.answer.answer-show-correct{
+  background:#20ad69 !important;color:#fff !important;
+  border-color:#087c49 !important;box-shadow:0 0 0 3px #20c87855,0 5px 0 #087c49 !important;
 }
 .answer.answer-wrong{
-  background:#f04458 !important;
-  color:#fff !important;
-  border:3px solid #a9162b !important;
-  box-shadow:0 0 0 4px #f0445855, 0 0 24px 8px #f04458aa, 0 5px 0 #a9162b !important;
-  transform:scale(1.055);
-  animation:answerPulse .35s ease-out;
+  background:#e23c50 !important;color:#fff !important;
+  border-color:#a9162b !important;box-shadow:0 0 0 3px #f0445855,0 5px 0 #a9162b !important;
 }
-.answer.answer-show-correct{
-  background:#20c878 !important;
-  color:#fff !important;
-  border:3px solid #087c49 !important;
-  box-shadow:0 0 0 3px #20c87844, 0 0 16px 4px #20c87877, 0 5px 0 #087c49 !important;
+.game-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound-btn{
+  border:2px solid #dcd5f5;border-radius:14px;background:#eeeaff;
+  color:var(--purple-dark);font-weight:800;padding:9px 13px;cursor:pointer;
+  touch-action:manipulation
 }
-@keyframes answerPulse{
-  0%{transform:scale(1)}
-  55%{transform:scale(1.09)}
-  100%{transform:scale(1.055)}
-}
-@media(prefers-reduced-motion:reduce){.answer.answer-correct,.answer.answer-wrong{animation:none}}
-.feedback{
-  text-align:center;min-height:32px;margin:15px 0 5px;
-  font-size:18px;font-weight:850
-}
-.feedback.good{color:#16966b}
-.feedback.bad{color:#c04465}
+.sound-btn[aria-pressed="false"]{background:#f1eff5;color:#716b83;border-color:#e4e0eb}
+.sound-option{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:19px 0 5px;padding:12px 0;border-top:1px solid #e8e4f2}
+.sound-option p{font-size:13px;color:var(--muted);margin:3px 0 0}
 .game-bottom{text-align:center;margin-top:18px}
 
 /* RISULTATI */
@@ -205,13 +189,25 @@ button,select{font:inherit}
   background:white;border-radius:27px;padding:28px 20px;
   text-align:center;box-shadow:0 6px 0 #e3def3
 }
-.trophy{font-size:62px;margin:3px}
-.result-card h2{font-size:29px;margin:4px 0}
-.result-card>p{color:var(--muted);margin:5px 0 20px}
-.result-number{
-  font-size:53px;font-weight:900;color:var(--purple);
-  line-height:1.2;margin:15px 0
+/* Attestato finale: il giudizio è protagonista. */
+.verdict{
+  --verdict-ink:#16683e;--verdict-border:#4ca76c;--verdict-bg:#e9f8ee;
+  position:relative;overflow:hidden;border:3px solid var(--verdict-border);
+  border-radius:24px;padding:27px clamp(36px,11vw,95px) 25px;
+  background:var(--verdict-bg);color:var(--verdict-ink);margin:8px 0 24px;
+  box-shadow:inset 0 0 0 5px #ffffff90,0 5px 0 #0000000b;
 }
+.verdict.yellow{--verdict-ink:#815b08;--verdict-border:#d2a327;--verdict-bg:#fff5d5}
+.verdict.red{--verdict-ink:#a82737;--verdict-border:#db6672;--verdict-bg:#fff0f1}
+.verdict h2{font-size:clamp(28px,6vw,48px);line-height:1.12;margin:0 0 13px;font-weight:950;overflow-wrap:break-word}
+.verdict-precision{font-size:clamp(16px,3vw,22px);font-weight:850;margin:0 0 8px}
+.verdict-comment{font-size:clamp(15px,2.5vw,19px);font-weight:650;margin:8px 0}
+.verdict-rhythm{font-size:17px;font-weight:850;margin:13px 0 0}
+.verdict-average{font-size:15px;margin:6px 0 0}
+.laurel{position:absolute;width:clamp(25px,9vw,76px);height:auto;top:50%;transform:translateY(-50%);color:var(--verdict-border);opacity:.85;pointer-events:none}
+.laurel.left{left:5px}
+.laurel.right{right:5px;transform:translateY(-50%) scaleX(-1)}
+[hidden]{display:none !important}
 .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
 .result-stat{background:#f4f1ff;border-radius:17px;padding:15px;font-weight:800}
 .result-stat strong{display:block;font-size:25px}
@@ -282,7 +278,7 @@ button,select{font:inherit}
     <div class="tools" style="margin-bottom:13px">
       <button class="pill-btn" id="allBtn" type="button">Seleziona tutte</button>
       <button class="pill-btn" id="noneBtn" type="button">Deseleziona tutte</button>
-      <span class="counter" id="selectedCount">19 note selezionate</span>
+      <span class="counter" id="selectedCount">20 note selezionate</span>
     </div>
     <div class="note-grid" id="noteGrid"></div>
   </div>
@@ -323,6 +319,11 @@ button,select{font:inherit}
       </label>
     </div>
 
+    <div class="sound-option">
+      <div><strong>Effetti sonori</strong><p>Ascolta le note corrette e il suono di errore.</p></div>
+      <button class="sound-btn" id="homeSound" type="button" aria-pressed="true" aria-label="Effetti sonori">🔊 Audio ON</button>
+    </div>
+
     <div class="status" id="setupMessage" role="alert"></div>
     <div class="start-area">
       <button class="main-btn purple" id="startBtn" type="button">
@@ -336,7 +337,10 @@ button,select{font:inherit}
 <section class="screen" id="gameScreen">
   <div class="game-top">
     <div class="game-title">🎵 Riconosci la nota!</div>
-    <button class="exit-btn" id="homeDuringGame" type="button">⌂ Esci</button>
+    <div class="game-controls">
+      <button class="sound-btn" id="gameSound" type="button" aria-pressed="true" aria-label="Effetti sonori">🔊 Audio ON</button>
+      <button class="exit-btn" id="homeDuringGame" type="button">⌂ Esci</button>
+    </div>
   </div>
 
   <div class="stats">
@@ -354,7 +358,6 @@ button,select{font:inherit}
 
   <div class="prompt">Qual è il nome di questa nota?</div>
   <div class="answers" id="answers"></div>
-  <div class="feedback" id="feedback" aria-live="polite"></div>
 
   <div class="game-bottom">
     <button class="small-btn" id="stopBtn" type="button">
@@ -366,10 +369,27 @@ button,select{font:inherit}
 <!-- RISULTATO -->
 <section class="screen" id="resultScreen">
   <div class="result-card">
-    <div class="trophy" id="trophy">🏆</div>
-    <h2>Quiz completato!</h2>
-    <p>Questo è il tuo risultato.</p>
-    <div class="result-number" id="percentage">100%</div>
+    <div class="verdict" id="verdict">
+      <svg class="laurel left" viewBox="0 0 70 150" aria-hidden="true">
+        <path d="M56 143C18 116 6 65 34 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <g fill="currentColor">
+          <path d="M31 19Q11 19 9 2Q27 3 31 19M25 35Q5 35 1 17Q21 17 25 35M22 54Q3 52 0 35Q18 35 22 54M23 73Q4 73 0 55Q19 55 23 73M28 93Q6 92 3 74Q23 77 28 93M36 112Q14 111 10 92Q31 95 36 112M48 132Q25 129 20 110Q42 114 48 132"/>
+          <path d="M31 20Q30 3 49 1Q49 18 31 20M25 36Q27 19 45 15Q45 33 25 36M22 55Q27 38 44 36Q43 53 22 55M23 74Q28 56 48 56Q44 74 23 74M28 94Q33 74 51 75Q48 94 28 94M36 113Q39 93 58 92Q57 113 36 113M48 133Q48 114 66 109Q68 130 48 133"/>
+        </g>
+      </svg>
+      <svg class="laurel right" viewBox="0 0 70 150" aria-hidden="true">
+        <path d="M56 143C18 116 6 65 34 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <g fill="currentColor">
+          <path d="M31 19Q11 19 9 2Q27 3 31 19M25 35Q5 35 1 17Q21 17 25 35M22 54Q3 52 0 35Q18 35 22 54M23 73Q4 73 0 55Q19 55 23 73M28 93Q6 92 3 74Q23 77 28 93M36 112Q14 111 10 92Q31 95 36 112M48 132Q25 129 20 110Q42 114 48 132"/>
+          <path d="M31 20Q30 3 49 1Q49 18 31 20M25 36Q27 19 45 15Q45 33 25 36M22 55Q27 38 44 36Q43 53 22 55M23 74Q28 56 48 56Q44 74 23 74M28 94Q33 74 51 75Q48 94 28 94M36 113Q39 93 58 92Q57 113 36 113M48 133Q48 114 66 109Q68 130 48 133"/>
+        </g>
+      </svg>
+      <h2 id="verdictTitle">Quiz completato!</h2>
+      <p class="verdict-precision" id="verdictPrecision"></p>
+      <p class="verdict-comment" id="verdictComment"></p>
+      <p class="verdict-rhythm" id="verdictRhythm" hidden></p>
+      <p class="verdict-average" id="verdictAverage" hidden></p>
+    </div>
     <div class="result-stats">
       <div class="result-stat">
         <strong id="correctResult">0</strong>
@@ -385,7 +405,7 @@ button,select{font:inherit}
       </div>
       <div class="result-stat">
         <strong id="timeResult">—</strong>
-        Modalità
+        Tempo effettivo
       </div>
     </div>
     <div class="result-actions">
@@ -416,9 +436,9 @@ button,select{font:inherit}
 <script>
 'use strict';
 
-// 19 note naturali: da SOL3 a RE6.
+// 20 note naturali: da FA3 a RE6.
 const NOTES = [
-  ['SOL',3],['LA',3],['SI',3],
+  ['FA',3],['SOL',3],['LA',3],['SI',3],
   ['DO',4],['RE',4],['MI',4],['FA',4],
   ['SOL',4],['LA',4],['SI',4],
   ['DO',5],['RE',5],['MI',5],['FA',5],
@@ -435,6 +455,13 @@ let selected=new Set(NOTES.map(n=>n.id));
 let pool=[],answerNames=[],current=null;
 let correct=0,wrong=0,answered=0,target=10,remaining=60;
 let interval=null,active=false,mode='count',advanceTimeout=null;
+let locked=true,paused=false,questionStart=0,readingMs=0,deadline=0,pauseStart=0;
+let feedbackUntil=0, questionElapsed=0, feedbackLeft=0;
+let buttons=new Map();
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem('quizNoteSound')!=='off'}catch(e){}
+let audioContext=null;
+const voices=new Set();
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -466,7 +493,7 @@ NOTES.forEach(n=>{
 });
 
 function updateSelected(){
-  $('selectedCount').textContent=selected.size+' note selezionate';
+  $('selectedCount').textContent=selected.size===1?'1 nota selezionata':selected.size+' note selezionate';
 }
 
 $('allBtn').addEventListener('click',()=>{
@@ -489,14 +516,62 @@ document.querySelectorAll('input[name="mode"]').forEach(r=>{
   });
 });
 
-function shuffle(a){
-  const b=[...a];
-  for(let i=b.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [b[i],b[j]]=[b[j],b[i]];
+function syncSound(){
+  for(const id of ['homeSound','gameSound']){
+    $(id).textContent=soundEnabled?'🔊 Audio ON':'🔇 Audio OFF';
+    $(id).setAttribute('aria-pressed',String(soundEnabled));
   }
-  return b;
 }
+function initAudio(){
+  if(!soundEnabled)return;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    if(!audioContext)audioContext=new C();
+    if(audioContext.state!=='running')audioContext.resume().catch(()=>{});
+  }catch(e){}
+}
+function stopSounds(){
+  for(const voice of voices){
+    try{voice.stop()}catch(e){}
+  }
+  voices.clear();
+}
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  try{localStorage.setItem('quizNoteSound',soundEnabled?'on':'off')}catch(e){}
+  syncSound();
+  if(soundEnabled)initAudio();else stopSounds();
+}
+// A4 = 440 Hz, temperamento equabile; le ottave seguono la notazione scientifica.
+function noteFrequency(n){
+  const semitone={DO:0,RE:2,MI:4,FA:5,SOL:7,LA:9,SI:11};
+  const midi=(n.octave+1)*12+semitone[n.name];
+  return 440*Math.pow(2,(midi-69)/12);
+}
+function playFeedback(ok,n){
+  if(!soundEnabled)return;
+  initAudio();
+  if(!audioContext)return;
+  try{
+    const ctx=audioContext,t=ctx.currentTime,d=ok?.20:.18;
+    const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+    oscillator.type=ok?'sine':'sawtooth';
+    oscillator.frequency.setValueAtTime(ok?noteFrequency(n):125,t);
+    if(!ok)oscillator.frequency.exponentialRampToValueAtTime(82,t+d);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(ok?.22:.055,t+.009);
+    gain.gain.setValueAtTime(ok?.18:.04,t+d*.65);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+d);
+    oscillator.connect(gain);gain.connect(ctx.destination);
+    voices.add(oscillator);
+    oscillator.onended=()=>{voices.delete(oscillator);oscillator.disconnect();gain.disconnect()};
+    oscillator.start(t);oscillator.stop(t+d+.005);
+  }catch(e){}
+}
+$('homeSound').addEventListener('click',toggleSound);
+$('gameSound').addEventListener('click',toggleSound);
+syncSound();
 
 // MI4 è la linea inferiore del pentagramma.
 function staffY(n){
@@ -540,171 +615,179 @@ function renderStaff(n){
   svg.innerHTML=s;
 }
 
-function nextQuestion(){
-  if(!active)return;
-  if(mode==='count'&&answered>=target){finish();return}
-  if(mode==='time'&&remaining<=0){finish();return}
-
-  current=pool[Math.floor(Math.random()*pool.length)];
-  renderStaff(current);
-
-  $('progress').textContent=mode==='count'
-    ?`Nota ${answered+1} / ${target}`
-    :`Risposte: ${answered}`;
-
-  $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
-  $('feedback').textContent='';
-  $('feedback').className='feedback';
-
-  const box=$('answers');
-  box.innerHTML='';
-
-  answerNames.forEach(name=>{
-    const b=document.createElement('button');
-    b.type='button';
-    b.className='answer';
-    b.textContent=name;
-    b.addEventListener('click',()=>answer(name));
-    box.append(b);
-  });
+function pickNote(previous){
+  const candidates=pool.length>=3&&previous?pool.filter(n=>n.id!==previous.id):pool;
+  return candidates[Math.floor(Math.random()*candidates.length)];
 }
-
+function buildAnswers(){
+  const box=$('answers');
+  box.replaceChildren();buttons.clear();
+  for(const name of answerNames){
+    const b=document.createElement('button');
+    b.type='button';b.className='answer';b.textContent=name;
+    b.addEventListener('click',()=>answer(name));
+    box.append(b);buttons.set(name,b);
+  }
+}
+function resetButtons(){
+  for(const b of buttons.values()){
+    b.disabled=false;b.className='answer';
+  }
+}
+function nextQuestion(){
+  if(!active||paused)return;
+  if(mode==='count'&&answered>=target){finish();return}
+  if(mode==='time'&&performance.now()>=deadline){finish();return}
+  current=pickNote(current);
+  renderStaff(current);
+  resetButtons();
+  $('progress').textContent=mode==='count'?`Nota ${answered+1} / ${target}`:`Risposte: ${answered}`;
+  questionStart=performance.now();
+  questionElapsed=0;
+  locked=false;
+}
+function scheduleAdvance(delay){
+  clearTimeout(advanceTimeout);
+  feedbackUntil=performance.now()+delay;
+  advanceTimeout=setTimeout(nextQuestion,delay);
+}
 function answer(choiceName){
-  if(!active)return;
-
-  const buttons=[...$('answers').querySelectorAll('button')];
-  buttons.forEach(b=>b.disabled=true);
-
+  if(!active||paused||locked)return;
+  const now=performance.now();
+  if(mode==='time'&&now>=deadline){finish();return}
+  locked=true;
+  readingMs+=questionElapsed+Math.max(0,now-questionStart);
+  questionElapsed=0;
   answered++;
   const ok=choiceName===current.name;
-
-  // Evidenzia immediatamente la risposta scelta; se è errata,
-  // mostra anche in verde la casella con il nome corretto.
-  buttons.forEach(b=>{
-    if(b.textContent===choiceName){
-      b.classList.add(ok?'answer-correct':'answer-wrong');
-    }else if(!ok && b.textContent===current.name){
-      b.classList.add('answer-show-correct');
-    }
-  });
-
-  if(ok){
-    correct++;
-    $('feedback').textContent='✨ Esatto!';
-    $('feedback').className='feedback good';
-  }else{
-    wrong++;
-    $('feedback').textContent=`Non proprio: era ${current.name}.`;
-    $('feedback').className='feedback bad';
+  if(ok)correct++;else wrong++;
+  for(const [name,b] of buttons){
+    b.disabled=true;
+    if(name===choiceName)b.classList.add(ok?'answer-correct':'answer-wrong');
+    else if(!ok&&name===current.name)b.classList.add('answer-show-correct');
   }
-
+  playFeedback(ok,current);
   $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
-  $('progress').textContent=mode==='count'
-    ?`Nota ${Math.min(answered,target)} / ${target}`
-    :`Risposte: ${answered}`;
-
-  clearTimeout(advanceTimeout);
-  advanceTimeout=setTimeout(()=>{
-    if(active)nextQuestion();
-  },950);
+  $('progress').textContent=mode==='count'?`Nota ${answered} / ${target}`:`Risposte: ${answered}`;
+  // Audio indipendente: il tono dura 200 ms, ma il gioco avanza dopo 100 ms.
+  scheduleAdvance(ok?100:300);
 }
-
-function startTimer(){
-  clearInterval(interval);
-  interval=setInterval(()=>{
-    if(!active)return;
-    remaining--;
+function formatTime(ms){
+  const seconds=Math.round(ms/1000);
+  return seconds>=60?`${Math.floor(seconds/60)} min ${String(seconds%60).padStart(2,'0')} s`:`${seconds} s`;
+}
+function refreshTimer(){
+  if(!active||paused)return;
+  const now=performance.now();
+  if(mode==='time'){
+    remaining=Math.max(0,Math.ceil((deadline-now)/1000));
     $('timer').textContent=remaining+'s';
-    if(remaining<=0)finish();
-  },1000);
+    if(now>=deadline)finish();
+  }else{
+    const open=locked?0:questionElapsed+Math.max(0,now-questionStart);
+    $('timer').textContent=formatTime(readingMs+open);
+  }
 }
-
 function start(){
   if(selected.size===0){
     $('setupMessage').textContent='Seleziona almeno una nota prima di iniziare.';
     return;
   }
-
+  initAudio();
   $('setupMessage').textContent='';
   pool=NOTES.filter(n=>selected.has(n.id));
-
-  // Un solo pulsante per ogni nome di nota selezionato.
   answerNames=NOTE_NAMES.filter(name=>pool.some(n=>n.name===name));
-
   mode=document.querySelector('input[name="mode"]:checked').value;
   target=Number($('questionCount').value);
   remaining=Number($('duration').value);
-
-  correct=wrong=answered=0;
-  active=true;
-
-  clearTimeout(advanceTimeout);
-  clearInterval(interval);
-
-  $('timer').textContent=mode==='time'?remaining+'s':'—';
+  correct=wrong=answered=0;readingMs=questionElapsed=0;
+  current=null;active=true;paused=false;locked=true;
+  clearTimeout(advanceTimeout);clearInterval(interval);
+  closeExitDialog(false);
+  buildAnswers();
+  $('score').textContent='0 ✓ · 0 ✗';
+  $('timer').textContent=mode==='time'?remaining+'s':'0 s';
   showScreen('gameScreen');
-
+  deadline=performance.now()+remaining*1000;
   nextQuestion();
-
-  if(mode==='time')startTimer();
+  interval=setInterval(refreshTimer,50);
 }
-
+function evaluate(precision,average,total){
+  if(!total)return {color:'red',title:'Riprova: puoi migliorare!',comment:'Non hai ancora risposto. Inizia il quiz e concentrati sulla lettura.'};
+  // Prima la precisione: nessun elogio della rapidità quando gli errori sono troppi.
+  if(precision>=85&&average<=2.5){
+    const title=precision===100&&average<=1?'Fantastico!':
+      precision>=95&&average<=1.5?'Ottimo!':
+      precision>=90&&average<=2?'Molto bene!':'Bene!';
+    const comment=precision===100?'Hai riconosciuto tutte le note.':
+      precision>=95?'Ottima precisione: continua così!':'Buona precisione: punta a ridurre ancora gli errori.';
+    const rhythm=average<=1?'Ritmo molto rapido':average<=1.5?'Ritmo rapido':'Buon ritmo';
+    return {color:'green',title,comment,rhythm};
+  }
+  if(precision>=85){
+    return {color:'yellow',title:'Devi migliorare la velocità!',comment:'Sei preciso, ma devi diventare più rapido!'};
+  }
+  if(precision>=65){
+    return average<=2.5
+      ?{color:'yellow',title:'Rallenta e concentrati!',comment:'Non avere fretta: prima impara a riconoscere bene le note!'}
+      :{color:'yellow',title:'Puoi fare meglio!',comment:'Serve ancora allenamento: concentrati sulla lettura!'};
+  }
+  if(average<=2.5)return {color:'red',title:'Troppi errori!',comment:'Non avere fretta: prima impara a riconoscere bene le note!'};
+  return {color:'red',title:precision<35?'Da allenare!':'Devi concentrarti di più!',comment:'Serve ancora allenamento: concentrati sulla lettura!'};
+}
 function finish(){
   if(!active)return;
-
-  active=false;
-  clearInterval(interval);
-  clearTimeout(advanceTimeout);
-
-  $('answers').innerHTML='';
-  $('feedback').textContent='';
-
-  const percentage=answered?Math.round(correct/answered*100):0;
-
-  $('percentage').textContent=percentage+'%';
+  active=false;locked=true;paused=false;
+  clearInterval(interval);clearTimeout(advanceTimeout);
+  closeExitDialog(false);
+  const precision=answered?correct/answered*100:0;
+  const average=answered?readingMs/1000/answered:Infinity;
+  const v=evaluate(precision,average,answered);
+  $('verdict').className='verdict '+v.color;
+  $('verdictTitle').textContent=v.title;
+  $('verdictPrecision').textContent='Precisione: '+precision.toLocaleString('it-IT',{maximumFractionDigits:1})+'%';
+  $('verdictComment').textContent=v.comment;
+  // La rapidità e il suo dato numerico compaiono solo come riconoscimento positivo.
+  $('verdictRhythm').hidden=v.color!=='green';
+  $('verdictRhythm').textContent=v.rhythm||'';
+  $('verdictAverage').hidden=v.color!=='green';
+  $('verdictAverage').textContent=v.color==='green'?'Tempo medio per nota: '+average.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' s':'';
   $('correctResult').textContent=correct;
   $('wrongResult').textContent=wrong;
   $('answeredResult').textContent=answered;
-  $('timeResult').textContent=mode==='time'?'A tempo':'A domande';
-
-  $('trophy').textContent=percentage>=80?'🏆':percentage>=50?'🌟':'💪';
-
+  $('timeResult').textContent=formatTime(readingMs);
+  $('timeResult').parentElement.title='Somma dei tempi di risposta; escluse le pause e il feedback.';
   showScreen('resultScreen');
 }
-
-// Apre la finestra di conferma quando si preme Esci durante il quiz.
 function openExitDialog(){
+  if(!active||paused)return;
+  const now=performance.now();
+  if(mode==='time'&&now>=deadline){finish();return}
+  pauseStart=now;paused=true;
+  if(!locked)questionElapsed+=Math.max(0,now-questionStart);
+  else {feedbackLeft=Math.max(0,feedbackUntil-now);clearTimeout(advanceTimeout)}
   $('exitModal').classList.add('visible');
   $('confirmExitBtn').focus();
 }
-
-// Chiude la finestra senza interrompere la partita.
-function closeExitDialog(){
+function closeExitDialog(resume=true){
   $('exitModal').classList.remove('visible');
+  if(!resume||!active||!paused)return;
+  const now=performance.now();
+  if(mode==='time')deadline+=now-pauseStart;
+  paused=false;
+  if(locked)scheduleAdvance(feedbackLeft);else questionStart=now;
+  $('homeDuringGame').focus();
 }
-
-// Interrompe il quiz e torna effettivamente alla Home.
 function confirmExitToHome(){
-  active=false;
-  clearInterval(interval);
-  clearTimeout(advanceTimeout);
-
-  closeExitDialog();
-
-  $('answers').innerHTML='';
-  $('feedback').textContent='';
-
+  active=false;paused=false;locked=true;
+  clearInterval(interval);clearTimeout(advanceTimeout);stopSounds();
+  closeExitDialog(false);
   showScreen('homeScreen');
 }
-
 function backHome(){
-  if(active){
-    openExitDialog();
-    return;
-  }
+  if(active){openExitDialog();return}
   showScreen('homeScreen');
 }
-
 $('startBtn').addEventListener('click',start);
 $('stopBtn').addEventListener('click',finish);
 $('againBtn').addEventListener('click',start);
@@ -713,7 +796,7 @@ $('homeDuringGame').addEventListener('click',backHome);
 
 // Pulsanti della finestra di conferma.
 $('confirmExitBtn').addEventListener('click',confirmExitToHome);
-$('cancelExitBtn').addEventListener('click',closeExitDialog);
+$('cancelExitBtn').addEventListener('click',()=>closeExitDialog());
 
 updateSelected();
 </script>
