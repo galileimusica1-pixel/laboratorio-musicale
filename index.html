@@ -211,7 +211,12 @@ button,select{font:inherit}
 .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
 .result-stat{background:#f4f1ff;border-radius:17px;padding:15px;font-weight:800}
 .result-stat strong{display:block;font-size:25px}
-.result-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.result-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 24px}
+.result-actions button{touch-action:manipulation}
+.result-actions button:disabled{opacity:.55;cursor:default;transform:none}
+.result-actions button:active:disabled{transform:none}
+.result-stat strong{font-variant-numeric:tabular-nums}
+#score,#progress{font-variant-numeric:tabular-nums}
 .footer{text-align:center;color:#9993ac;font-size:12px;margin-top:25px}
 
 @media(max-width:600px){
@@ -344,7 +349,7 @@ button,select{font:inherit}
   </div>
 
   <div class="stats">
-    <div class="stat"><span>AVANZAMENTO</span><div id="progress">Nota 1 / 10</div></div>
+    <div class="stat"><span>RISPOSTE DATE</span><div id="progress">0 / 10</div></div>
     <div class="stat"><span>TEMPO</span><div id="timer">—</div></div>
     <div class="stat"><span>PUNTEGGIO</span><div id="score">0 ✓ · 0 ✗</div></div>
   </div>
@@ -369,6 +374,11 @@ button,select{font:inherit}
 <!-- RISULTATO -->
 <section class="screen" id="resultScreen">
   <div class="result-card">
+    <!-- Azioni prima del risultato, lontane dalla zona delle risposte. -->
+    <div class="result-actions">
+      <button class="main-btn purple" id="againBtn" type="button" disabled>↻ RIPROVA</button>
+      <button class="main-btn green" id="backHomeBtn" type="button" disabled>⌂ TORNA ALLA HOME</button>
+    </div>
     <div class="verdict" id="verdict">
       <svg class="laurel left" viewBox="0 0 70 150" aria-hidden="true">
         <path d="M56 143C18 116 6 65 34 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
@@ -401,17 +411,14 @@ button,select{font:inherit}
       </div>
       <div class="result-stat">
         <strong id="answeredResult">0</strong>
-        Note affrontate
+        Note a cui hai risposto
       </div>
       <div class="result-stat">
         <strong id="timeResult">—</strong>
         Tempo effettivo
       </div>
     </div>
-    <div class="result-actions">
-      <button class="main-btn purple" id="againBtn" type="button">↻ RIPROVA</button>
-      <button class="main-btn green" id="backHomeBtn" type="button">⌂ TORNA ALLA HOME</button>
-    </div>
+
   </div>
 </section>
 
@@ -453,9 +460,24 @@ const $=id=>document.getElementById(id);
 
 let selected=new Set(NOTES.map(n=>n.id));
 let pool=[],answerNames=[],current=null;
-let correct=0,wrong=0,answered=0,target=10,remaining=60;
+let target=10,remaining=60;
+// Un unico registro: ogni domanda accetta una sola risposta, poi tutti i
+// numeri (parziali e finali) vengono ricavati dalle stesse informazioni.
+let responses=[];
+let questionId=0;
+let resultUnlockAt=0,resultUnlockTimer=null,resultReady=false;
+const RESULT_GUARD_MS=1200;
+function getStats(){
+  let correct=0,readingMs=0;
+  for(const entry of responses){
+    if(entry.ok)correct++;
+    readingMs+=entry.ms;
+  }
+  const answered=responses.length;
+  return {answered,correct,wrong:answered-correct,readingMs};
+}
 let interval=null,active=false,mode='count',advanceTimeout=null;
-let locked=true,paused=false,questionStart=0,readingMs=0,deadline=0,pauseStart=0;
+let locked=true,paused=false,questionStart=0,deadline=0,pauseStart=0;
 let feedbackUntil=0, questionElapsed=0, feedbackLeft=0;
 let buttons=new Map();
 let soundEnabled=true;
@@ -466,7 +488,7 @@ const voices=new Set();
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   $(id).classList.add('active');
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'auto'});
 }
 
 // Crea le caselle di selezione delle note.
@@ -619,13 +641,35 @@ function pickNote(previous){
   const candidates=pool.length>=3&&previous?pool.filter(n=>n.id!==previous.id):pool;
   return candidates[Math.floor(Math.random()*candidates.length)];
 }
+function updateScore(){
+  const {answered,correct,wrong}=getStats();
+  $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
+  $('progress').textContent=mode==='count'?`${answered} / ${target}`:String(answered);
+}
+function bindQuestionButton(button,name){
+  // Memorizza la domanda al pointerdown: un tocco iniziato sulla nota
+  // precedente (o durante il feedback) non può rispondere alla successiva.
+  let pressedQuestion=null;
+  button.addEventListener('pointerdown',event=>{
+    pressedQuestion=active&&!paused&&!locked&&event.isPrimary&&event.button===0?questionId:null;
+  });
+  button.addEventListener('pointercancel',()=>{pressedQuestion=null});
+  button.addEventListener('keydown',event=>{
+    if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+  });
+  button.addEventListener('click',event=>{
+    const token=event.detail===0?questionId:pressedQuestion;
+    pressedQuestion=null;
+    if(token===questionId)answer(name,token);
+  });
+}
 function buildAnswers(){
   const box=$('answers');
   box.replaceChildren();buttons.clear();
   for(const name of answerNames){
     const b=document.createElement('button');
     b.type='button';b.className='answer';b.textContent=name;
-    b.addEventListener('click',()=>answer(name));
+    bindQuestionButton(b,name);
     box.append(b);buttons.set(name,b);
   }
 }
@@ -635,13 +679,14 @@ function resetButtons(){
   }
 }
 function nextQuestion(){
-  if(!active||paused)return;
-  if(mode==='count'&&answered>=target){finish();return}
+  if(!active||paused||!locked)return;
+  if(mode==='count'&&responses.length>=target){finish();return}
   if(mode==='time'&&performance.now()>=deadline){finish();return}
   current=pickNote(current);
+  questionId++;
   renderStaff(current);
   resetButtons();
-  $('progress').textContent=mode==='count'?`Nota ${answered+1} / ${target}`:`Risposte: ${answered}`;
+  updateScore();
   questionStart=performance.now();
   questionElapsed=0;
   locked=false;
@@ -649,26 +694,29 @@ function nextQuestion(){
 function scheduleAdvance(delay){
   clearTimeout(advanceTimeout);
   feedbackUntil=performance.now()+delay;
-  advanceTimeout=setTimeout(nextQuestion,delay);
+  const scheduledQuestion=questionId;
+  advanceTimeout=setTimeout(()=>{
+    if(active&&locked&&!paused&&scheduledQuestion===questionId)nextQuestion();
+  },delay);
 }
-function answer(choiceName){
-  if(!active||paused||locked)return;
+function answer(choiceName,token){
+  if(!active||paused||locked||token!==questionId||!buttons.has(choiceName)||!current)return;
   const now=performance.now();
   if(mode==='time'&&now>=deadline){finish();return}
+  if(mode==='count'&&responses.length>=target){finish();return}
+  // Acquisizione atomica della risposta: blocco prima di qualsiasi modifica.
   locked=true;
-  readingMs+=questionElapsed+Math.max(0,now-questionStart);
+  const ms=questionElapsed+Math.max(0,now-questionStart);
   questionElapsed=0;
-  answered++;
   const ok=choiceName===current.name;
-  if(ok)correct++;else wrong++;
+  responses.push({question:questionId,note:current.id,choice:choiceName,ok,ms});
   for(const [name,b] of buttons){
     b.disabled=true;
     if(name===choiceName)b.classList.add(ok?'answer-correct':'answer-wrong');
     else if(!ok&&name===current.name)b.classList.add('answer-show-correct');
   }
   playFeedback(ok,current);
-  $('score').textContent=`${correct} ✓ · ${wrong} ✗`;
-  $('progress').textContent=mode==='count'?`Nota ${answered} / ${target}`:`Risposte: ${answered}`;
+  updateScore();
   // Audio indipendente: il tono dura 200 ms, ma il gioco avanza dopo 100 ms.
   scheduleAdvance(ok?100:300);
 }
@@ -685,10 +733,11 @@ function refreshTimer(){
     if(now>=deadline)finish();
   }else{
     const open=locked?0:questionElapsed+Math.max(0,now-questionStart);
-    $('timer').textContent=formatTime(readingMs+open);
+    $('timer').textContent=formatTime(getStats().readingMs+open);
   }
 }
 function start(){
+  if(active)return;
   if(selected.size===0){
     $('setupMessage').textContent='Seleziona almeno una nota prima di iniziare.';
     return;
@@ -700,12 +749,13 @@ function start(){
   mode=document.querySelector('input[name="mode"]:checked').value;
   target=Number($('questionCount').value);
   remaining=Number($('duration').value);
-  correct=wrong=answered=0;readingMs=questionElapsed=0;
+  responses=[];questionElapsed=0;
+  clearTimeout(resultUnlockTimer);resultReady=false;
   current=null;active=true;paused=false;locked=true;
   clearTimeout(advanceTimeout);clearInterval(interval);
   closeExitDialog(false);
   buildAnswers();
-  $('score').textContent='0 ✓ · 0 ✗';
+  updateScore();
   $('timer').textContent=mode==='time'?remaining+'s':'0 s';
   showScreen('gameScreen');
   deadline=performance.now()+remaining*1000;
@@ -735,11 +785,42 @@ function evaluate(precision,average,total){
   if(average<=2.5)return {color:'red',title:'Troppi errori!',comment:'Non avere fretta: prima impara a riconoscere bene le note!'};
   return {color:'red',title:precision<35?'Da allenare!':'Devi concentrarti di più!',comment:'Serve ancora allenamento: concentrati sulla lettura!'};
 }
+function armResultActions(){
+  clearTimeout(resultUnlockTimer);
+  resultReady=false;
+  resultUnlockAt=performance.now()+RESULT_GUARD_MS;
+  for(const id of ['againBtn','backHomeBtn'])$(id).disabled=true;
+  resultUnlockTimer=setTimeout(()=>{
+    if(active||!$('resultScreen').classList.contains('active'))return;
+    resultReady=true;
+    for(const id of ['againBtn','backHomeBtn'])$(id).disabled=false;
+  },RESULT_GUARD_MS);
+}
+function bindResultAction(id,action){
+  const button=$(id);
+  let freshPress=false;
+  button.addEventListener('pointerdown',event=>{
+    freshPress=resultReady&&performance.now()>=resultUnlockAt&&event.isPrimary&&event.button===0;
+  });
+  button.addEventListener('pointercancel',()=>{freshPress=false});
+  button.addEventListener('keydown',event=>{
+    if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+  });
+  button.addEventListener('click',event=>{
+    const validPress=event.detail===0||freshPress;
+    freshPress=false;
+    if(!validPress||!resultReady||performance.now()<resultUnlockAt||active)return;
+    resultReady=false;
+    action();
+  });
+}
 function finish(){
   if(!active)return;
   active=false;locked=true;paused=false;
   clearInterval(interval);clearTimeout(advanceTimeout);
   closeExitDialog(false);
+  for(const button of buttons.values())button.disabled=true;
+  const {answered,correct,wrong,readingMs}=getStats();
   const precision=answered?correct/answered*100:0;
   const average=answered?readingMs/1000/answered:Infinity;
   const v=evaluate(precision,average,answered);
@@ -757,6 +838,7 @@ function finish(){
   $('answeredResult').textContent=answered;
   $('timeResult').textContent=formatTime(readingMs);
   $('timeResult').parentElement.title='Somma dei tempi di risposta; escluse le pause e il feedback.';
+  armResultActions();
   showScreen('resultScreen');
 }
 function openExitDialog(){
@@ -790,8 +872,8 @@ function backHome(){
 }
 $('startBtn').addEventListener('click',start);
 $('stopBtn').addEventListener('click',finish);
-$('againBtn').addEventListener('click',start);
-$('backHomeBtn').addEventListener('click',backHome);
+bindResultAction('againBtn',start);
+bindResultAction('backHomeBtn',backHome);
 $('homeDuringGame').addEventListener('click',backHome);
 
 // Pulsanti della finestra di conferma.
